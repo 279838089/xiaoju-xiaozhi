@@ -1,0 +1,37 @@
+XiaoJu Xiaozhi（小橘子 · 小智版）
+Copyright (C) 2026 XiaoJu Xiaozhi contributors
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+See the LICENSE file for the full license text.
+
+Derived works and third-party components
+========================================
+
+1. XiaoJu Desk（小橘子）
+   https://github.com/fang-unknown/xiaoju-desk
+   License: GNU AGPL-3.0
+
+   app/src/main/assets/web/index.html is a derivative work of XiaoJu Desk's
+   front-end (the HTML/Canvas page embedded in app.py). The OLED cat-eye idle
+   animation, the pixel-cat camp panel, the continuous "one-shot" transition
+   sequence and the camp weather scenes are adapted from it. The unified cat
+   face, the 20 emotion expressions, the state machine and the window.XiaoJu JS
+   bridge were rewritten for this project.
+
+2. xiaozhi-esp32
+   https://github.com/78/xiaozhi-esp32
+
+   The application-layer protocol implemented in XiaozhiClient.kt / OtaClient.kt
+   (OTA request and activation polling, hello, listen, abort, stt/llm/tts, MCP
+   handshake, self.camera.take_photo + vision upload, self.location.get) is
+   implemented from the project's documentation (docs/ota_zh.md,
+   docs/websocket_zh.md) and firmware behaviour. No source code was copied.
+
+3. Libraries (resolved from Maven Central)
+   - com.squareup.okhttp3:okhttp:4.12.0   — Apache License 2.0
+   - io.github.jaredmdobson:concentus:1.0.2 — pure Java Opus implementation;
+     see https://github.com/jaredmdobson/concentus for its license.
+
+4. Online services
+   - Open-Meteo (https://open-meteo.com/)            — weather data, no API key
+   - OpenStreetMap Nominatim (https://nominatim.org/) — reverse geocoding

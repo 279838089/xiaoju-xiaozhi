@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#05070A"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="小橘子 · 小智"
+            android:textColor="#29E3FF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="旧手机 AI 桌面伴侣 · 设置"
+            android:textColor="#8AA0B8"
+            android:textSize="13sp" />
+
+        <!-- 1. 服务模式 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="① 服务模式"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+
+            <RadioButton
+                android:id="@+id/rbOfficial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="官方小智（自动从 xiaozhi.me 获取地址与令牌）"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rbCustom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="自定义服务器（自建 xiaozhi-esp32-server 等）"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="WebSocket 地址（自定义模式必填，如 wss://host/xiaozhi/v1/）"
+            android:textColor="#8AA0B8"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/etCustomUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:textColor="#E6F1FF"
+            android:textColorHint="#5A7088"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="访问令牌（可选，自定义模式）"
+            android:textColor="#8AA0B8"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/etCustomToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="#E6F1FF"
+            android:textColorHint="#5A7088"
+            android:textSize="14sp" />
+
+        <!-- 2. 交互 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="② 对话方式"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbAutoContinue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="一轮回答后继续聆听（会话内连续对话，12 秒没说话自动回待机）"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/cbVoiceWake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="直接说话唤醒：不用点屏幕，开口说话就进入聆听（待机只在本地听音量，不上传）"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/cbAlwaysListen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="常听模式：待机也一直上传音频让云端识别（更耗电和流量）"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/cbPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="空闲时自动展开像素猫信息面板（屏保）"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="空闲 "
+                android:textColor="#E6F1FF"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etPanelIdle"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:inputType="number"
+                android:singleLine="true"
+                android:textColor="#29E3FF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" 秒后展开信息面板"
+                android:textColor="#E6F1FF"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="空闲 "
+                android:textColor="#E6F1FF"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etSleepAfter"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:inputType="number"
+                android:singleLine="true"
+                android:textColor="#29E3FF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" 秒后打盹（0 = 不打盹）"
+                android:textColor="#E6F1FF"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 3. 屏幕与摄像头 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="③ 摄像头互动"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbCamera"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="有人靠近自动睁眼，猫眼视线跟着你转（仅本机处理，无预览、不上传）"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/cbWeather"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="定位与天气：用当前位置显示当地天气（像素营地 + 小智可查询）；需要位置权限"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="④ 屏幕方向"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgOrientation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbLand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="横屏 "
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rbPort"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:text="竖屏 "
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rbAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:text="自动跟随"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="横屏是原版小橘子的最佳视觉；竖屏摆放时画面会自动旋转 90°"
+            android:textColor="#8AA0B8"
+            android:textSize="12sp" />
+
+        <!-- 4. 设备身份 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="⑤ 设备身份（小智服务器用来识别这台设备）"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDeviceId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="monospace"
+            android:textColor="#E6F1FF"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnRegen"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="重新生成设备 ID"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="官方模式首次使用：打开 xiaozhi.me 控制台 → 添加设备 → 输入这里显示的激活码（若提示需要激活）。\n想开机直接进入小橘子：在系统「默认应用 → 主屏幕」里选择本应用。"
+            android:textColor="#8AA0B8"
+            android:textSize="12sp" />
+
+        <!-- 5. 测试与保存 -->
+        <Button
+            android:id="@+id/btnTest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="测试连接（获取小智配置）"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvTestResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="monospace"
+            android:textColor="#69F0AE"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="保存并返回"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnExit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="退出小橘子"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:text="视觉基于 XiaoJu Desk（AGPL-3.0）· 语音接入小智 AI\nv1.0.0"
+            android:textColor="#5A7088"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>
