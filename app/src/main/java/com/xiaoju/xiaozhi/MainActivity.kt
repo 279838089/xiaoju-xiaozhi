@@ -142,6 +142,7 @@ class MainActivity : Activity(), XiaozhiClient.Listener {
         enterImmersive()
         applyOrientation()
         if (::client.isInitialized && pageReady) client.onConfigChanged()
+        if (pageReady) patchJS(JSONObject().put("character", prefs.character))
         if (::cam.isInitialized) syncCamera()
         refreshWeatherIfNeeded()
     }
@@ -364,8 +365,8 @@ class MainActivity : Activity(), XiaozhiClient.Listener {
         return try { JSONArray("[$v]").optString(0, "") } catch (_: Throwable) { v.trim('"') }
     }
 
-    /** 检测前端脚本是否真的跑起来了；没跑起来就把错误显示出来（避免纯黑屏无从排查） */
-    private fun checkFrontend() {
+    /** 检测前端脚本是否真的跑起来了；连续几次都没出帧才显示错误（避免 WebView 被遮挡时误报/纯黑屏无从排查） */
+    private fun checkFrontend(attempt: Int = 1) {
         if (!pageReady) return
         webView.evaluateJavascript(
             "(window.XiaoJu && typeof XiaoJu.alive === 'function') ? XiaoJu.alive() : 'NO_JS'"
@@ -373,15 +374,19 @@ class MainActivity : Activity(), XiaozhiClient.Listener {
             val s = decodeJsString(v)
             val frames = s.substringBefore('|').toIntOrNull() ?: -1
             val jsErr = s.substringAfter('|', "")
-            if (s == "NO_JS" || frames <= 0 || jsErr.isNotEmpty() || lastJsError.isNotEmpty()) {
+            val bad = s == "NO_JS" || frames <= 0 || jsErr.isNotEmpty() || lastJsError.isNotEmpty()
+            if (!bad) {
+                hideDiag()
+            } else if (attempt < 3) {
+                // 刚启动或被通知栏 / 锁屏遮挡时 rAF 可能还没出帧，过 2 秒再看一次
+                ui.postDelayed({ checkFrontend(attempt + 1) }, 2000)
+            } else {
                 val detail = when {
                     lastJsError.isNotEmpty() -> lastJsError
                     jsErr.isNotEmpty() -> jsErr
                     else -> "脚本未执行（可能是 WebView 版本过旧）"
                 }
                 showDiag("小橘子脚本没有正常运行\n\n$detail\n\n请截图反馈；\n也可用 USB 连电脑执行：\nadb logcat -s XiaoJu")
-            } else {
-                hideDiag()
             }
         }
     }
@@ -404,6 +409,7 @@ class MainActivity : Activity(), XiaozhiClient.Listener {
     private fun pushAll() {
         val o = JSONObject()
         o.put("state", state)
+        o.put("character", prefs.character)
         o.put("emotion", emotion)
         o.put("subtitle", "")
         o.put("connected", connected)

@@ -23,6 +23,14 @@ const EMOTIONS = [
   'relaxed', 'delicious', 'kissy', 'silly', 'confident', 'confused'
 ];
 
+/** 假的 <img>：沙箱里不做真实解码，当作已加载完成 */
+function FakeImage() {
+  this.complete = true;
+  this.naturalWidth = 768;
+  this.naturalHeight = 768;
+  this.src = '';
+}
+
 /** 建一个浏览器环境：canvas 的 2D context 是 Proxy，所有绘制调用都是空操作 */
 function createEnv(opts) {
   const o = opts || {};
@@ -58,7 +66,7 @@ function createEnv(opts) {
     devicePixelRatio: o.dpr || 2,
     addEventListener: (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); },
     document, location: { search: '' }, navigator: {},
-    console: consoleStub, URLSearchParams,
+    console: consoleStub, URLSearchParams, Image: FakeImage,
     requestAnimationFrame: (cb) => { rafQueue.push(cb); return rafQueue.length; },
     performance: { now: () => now },
     setTimeout: () => 0, clearTimeout: noop, setInterval: () => 0, clearInterval: noop
@@ -192,6 +200,44 @@ scenario('长时间待机 + alive()', (env) => {
   const alive = env.alive();
   if (!/^\d+\|$/.test(alive)) env.errors.push('alive() 返回异常: ' + alive);
   if (parseInt(alive, 10) < 1200) env.errors.push('帧计数不对: ' + alive);
+});
+
+// 8) 图片角色（赛罗 / 小火龙）：全状态 + 20 情绪 + 招牌动作 + 营地转场 + 切回默认
+for (const id of ['zero', 'charmander']) {
+  scenario('图片角色=' + id + ' 全状态', (env) => {
+    env.patch({ character: id });
+    env.step(30);                                                       // 待机
+    env.patch({ state: 'listening', mic: 0.5 }); env.step(30);          // 聆听
+    env.patch({ state: 'thinking', subtitle: '你好小智，今天天气怎么样？' }); env.step(30);
+    env.patch({ state: 'speaking', emotion: 'neutral', vol: 0.6, subtitle: '今天多云，22 度。' });
+    env.step(30);
+    env.patch({ vol: 0 }); env.step(20);                                // 闭嘴帧 / 静音
+    for (const e of EMOTIONS) { env.patch({ emotion: e, vol: 0.5 }); env.step(12); }
+    env.patch({ state: 'idle', subtitle: '', vol: 0, emotion: 'neutral' });
+    env.step(40);                                                       // 说完的 happy 余韵
+    env.step(1100);                                                     // 待机 >17s：触发 special 招牌动作
+    env.patch({ sleepy: true }); env.step(40);                          // 打盹
+    env.patch({ sleepy: false, presence: true, lookX: 0.8, lookY: 0.3 }); env.step(30);
+    env.patch({ presence: false, connected: false, state: 'error', error: '网络异常：测试' });
+    env.step(30);                                                       // 断网 XX 眼
+    env.patch({ state: 'connecting', error: '' }); env.step(10);
+    env.patch({ connected: true, state: 'idle', error: '' }); env.step(20);
+    env.call('showInfo()'); env.step(300);                              // 一镜到底 → 营地
+    env.call('hideInfo()'); env.step(260);                              // 收回 → 角色
+    env.patch({ character: 'xiaoju' }); env.step(20);                   // 切回默认猫脸
+  });
+  scenario('图片角色=' + id + ' 竖屏', (env) => {
+    env.patch({ character: id });
+    env.resize(412, 891);
+    env.step(30);
+    env.patch({ state: 'speaking', emotion: 'happy', vol: 0.5, subtitle: '竖屏测试' });
+    env.step(30);
+  });
+}
+scenario('非法角色名回落到默认', (env) => {
+  env.patch({ character: 'not-a-character' });
+  env.step(20);
+  if (env.call('alive()').indexOf('|') < 0) env.errors.push('alive 异常');
 });
 
 console.log(failed === 0 ? '\nALL OK' : '\nFAILED: ' + failed + ' scenario(s)');

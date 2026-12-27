@@ -28,12 +28,77 @@
             android:textColor="#8AA0B8"
             android:textSize="13sp" />
 
-        <!-- 1. 服务模式 -->
+        <!-- 1. 角色形象 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="① 服务模式"
+            android:text="① 角色形象"
+            android:textColor="#FFE57F"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgCharacter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+
+            <RadioButton
+                android:id="@+id/rbCharXiaoju"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="小橘子 · 默认 OLED 猫脸（20 种表情）"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rbCharZero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="赛罗 · 图片角色（战斗姿态 / 握拳 / 点赞 / 集束射线）"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rbCharCharmander"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="小火龙 · 图片角色（聆听 / 思考 / 说话 / 跳跳 / 喷火）"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvCharPrompt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#0E1520"
+            android:padding="10dp"
+            android:textColor="#C8D8E8"
+            android:textIsSelectable="true"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnCopyPrompt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="复制角色提示词"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="让小智的声音性格和画面一致：在 xiaozhi.me 控制台 → 角色设定 / 自定义提示词里粘贴上面的提示词并保存。"
+            android:textColor="#8AA0B8"
+            android:textSize="12sp" />
+
+        <!-- 2. 服务模式 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="② 服务模式"
             android:textColor="#FFE57F"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -95,12 +160,12 @@
             android:textColorHint="#5A7088"
             android:textSize="14sp" />
 
-        <!-- 2. 交互 -->
+        <!-- 3. 交互 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="② 对话方式"
+            android:text="③ 对话方式"
             android:textColor="#FFE57F"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -197,12 +262,12 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- 3. 屏幕与摄像头 -->
+        <!-- 4. 屏幕与摄像头 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="③ 摄像头互动"
+            android:text="④ 摄像头互动"
             android:textColor="#FFE57F"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -212,7 +277,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="有人靠近自动睁眼，猫眼视线跟着你转（仅本机处理，无预览、不上传）"
+            android:text="有人靠近自动打招呼，视线 / 身体跟着你转（仅本机处理，无预览、不上传）"
             android:textSize="13sp" />
 
         <CheckBox
@@ -226,7 +291,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="④ 屏幕方向"
+            android:text="⑤ 屏幕方向"
             android:textColor="#FFE57F"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -270,12 +335,12 @@
             android:textColor="#8AA0B8"
             android:textSize="12sp" />
 
-        <!-- 4. 设备身份 -->
+        <!-- 5. 设备身份 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="⑤ 设备身份（小智服务器用来识别这台设备）"
+            android:text="⑥ 设备身份（小智服务器用来识别这台设备）"
             android:textColor="#FFE57F"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -305,7 +370,7 @@
             android:textColor="#8AA0B8"
             android:textSize="12sp" />
 
-        <!-- 5. 测试与保存 -->
+        <!-- 6. 测试与保存 -->
         <Button
             android:id="@+id/btnTest"
             android:layout_width="match_parent"
@@ -345,7 +410,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="视觉基于 XiaoJu Desk（AGPL-3.0）· 语音接入小智 AI\nv1.0.0"
+            android:text="视觉基于 XiaoJu Desk（AGPL-3.0）· 语音接入小智 AI\nv1.1.0"
             android:textColor="#5A7088"
             android:textSize="11sp" />
     </LinearLayout>

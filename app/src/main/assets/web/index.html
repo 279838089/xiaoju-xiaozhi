@@ -119,7 +119,8 @@ const XJ = {
   sleepy: false,            // 长时间无人
   presence: false,          // 摄像头看到人
   lookX: 0.5, lookY: 0.5,   // 人在画面中的位置（0..1）
-  weather: null             // {city,label,temp,kind} 定位天气
+  weather: null,            // {city,label,temp,kind} 定位天气
+  character: 'xiaoju'       // xiaoju（默认 OLED 猫脸）| zero（赛罗）| charmander（小火龙）
 };
 
 let nowMs = 0;
@@ -163,6 +164,7 @@ window.XiaoJu = {
     if (typeof o.lookX === 'number') XJ.lookX = o.lookX;
     if (typeof o.lookY === 'number') XJ.lookY = o.lookY;
     if (o.weather && typeof o.weather === 'object') XJ.weather = o.weather;
+    if (typeof o.character === 'string') setCharacter(o.character);
   },
   showInfo() { if (scene === 'eyes') triggerOpenSequence(); },
   hideInfo() { if (scene === 'camp') triggerCloseSequence(); },
@@ -673,25 +675,39 @@ function drawFace(t) {
   }
 
   // ---- 情绪粒子（按 fx） ----
-  if (st === 'speaking' && t - lastFxAt > 240) {
+  drawEmotionFx(t, st === 'speaking', spec.fx, cx, cy, ew0, eh0);
+
+  // ---- 打盹 Zzz ----
+  drawZzzLayer(t, sleepy, cx + gap * 0.85, cy - 35);
+
+  // ---- 字幕区（对话时） / 底部提示（待机时） ----
+  drawDialogueLayer(t, st, spec);
+
+  ctx.restore();
+}
+
+// =========================================================================
+// 通用特效层：情绪粒子 / 打盹 Zzz / 字幕与底部提示（猫脸与图片角色共用）
+// =========================================================================
+function drawEmotionFx(t, enabled, fx, cx, cy, ew, eh) {
+  if (enabled && t - lastFxAt > 240) {
     lastFxAt = t;
-    const fx = spec.fx;
     if (fx === 'heart') {
-      talkFx.push({ x: cx + (Math.random() - 0.5) * ew0 * 2.0, y: cy - eh0 * 0.5, vy: -0.8 - Math.random() * 0.7, life: 1, ch: '♥', col: '#ff6b9d', sz: 15 + Math.random() * 8 });
+      talkFx.push({ x: cx + (Math.random() - 0.5) * ew * 2.0, y: cy - eh * 0.5, vy: -0.8 - Math.random() * 0.7, life: 1, ch: '♥', col: '#ff6b9d', sz: 15 + Math.random() * 8 });
     } else if (fx === 'tears') {
-      talkFx.push({ x: cx + (Math.random() > 0.5 ? 1 : -1) * ew0 * 0.5, y: cy + eh0 * 0.15, vy: 0.7 + Math.random() * 0.5, life: 0.95, ch: '•', col: '#7dd3fc', sz: 13 + Math.random() * 6 });
+      talkFx.push({ x: cx + (Math.random() > 0.5 ? 1 : -1) * ew * 0.5, y: cy + eh * 0.15, vy: 0.7 + Math.random() * 0.5, life: 0.95, ch: '•', col: '#7dd3fc', sz: 13 + Math.random() * 6 });
     } else if (fx === 'smoke') {
-      talkFx.push({ x: cx + ew0 * 0.78, y: cy - eh0 * 0.58, vy: -0.9 - Math.random() * 0.5, vx: 0.4, life: 0.8, ch: '~', col: '#ff5252', sz: 16 });
+      talkFx.push({ x: cx + ew * 0.78, y: cy - eh * 0.58, vy: -0.9 - Math.random() * 0.5, vx: 0.4, life: 0.8, ch: '~', col: '#ff5252', sz: 16 });
     } else if (fx === 'sparkle') {
-      talkFx.push({ x: cx + (Math.random() * 2 - 1) * ew0 * 1.15, y: cy + (Math.random() - 0.7) * eh0 * 0.7, vy: -0.3 - Math.random() * 0.3, life: 0.9, ch: '✦', col: '#ffe082', sz: 10 + Math.random() * 9 });
+      talkFx.push({ x: cx + (Math.random() * 2 - 1) * ew * 1.15, y: cy + (Math.random() - 0.7) * eh * 0.7, vy: -0.3 - Math.random() * 0.3, life: 0.9, ch: '✦', col: '#ffe082', sz: 10 + Math.random() * 9 });
     } else if (fx === 'laugh') {
-      talkFx.push({ x: cx + (Math.random() - 0.5) * ew0 * 2.2, y: cy - eh0 * 0.55, vy: -0.8 - Math.random() * 0.6, life: 0.9, ch: '♪', col: '#fbbf24', sz: 14 + Math.random() * 8 });
+      talkFx.push({ x: cx + (Math.random() - 0.5) * ew * 2.2, y: cy - eh * 0.55, vy: -0.8 - Math.random() * 0.6, life: 0.9, ch: '♪', col: '#fbbf24', sz: 14 + Math.random() * 8 });
     } else if (fx === 'note') {
-      talkFx.push({ x: cx + (Math.random() - 0.5) * ew0 * 1.8, y: cy - eh0 * 0.5, vy: -0.45 - Math.random() * 0.3, life: 1, ch: '♪', col: '#7dd3fc', sz: 12 + Math.random() * 6 });
+      talkFx.push({ x: cx + (Math.random() - 0.5) * ew * 1.8, y: cy - eh * 0.5, vy: -0.45 - Math.random() * 0.3, life: 1, ch: '♪', col: '#7dd3fc', sz: 12 + Math.random() * 6 });
     } else if (fx === 'question') {
-      talkFx.push({ x: cx + ew0 * 0.95, y: cy - eh0 * 0.5, vy: -0.4, life: 0.9, ch: '?', col: '#fbbf24', sz: 20 + Math.random() * 6 });
+      talkFx.push({ x: cx + ew * 0.95, y: cy - eh * 0.5, vy: -0.4, life: 0.9, ch: '?', col: '#fbbf24', sz: 20 + Math.random() * 6 });
     } else if (fx === 'bang') {
-      talkFx.push({ x: cx + ew0 * 0.95, y: cy - eh0 * 0.55, vy: -0.5, life: 0.9, ch: '!', col: '#ffe082', sz: 20 + Math.random() * 6 });
+      talkFx.push({ x: cx + ew * 0.95, y: cy - eh * 0.55, vy: -0.5, life: 0.9, ch: '!', col: '#ffe082', sz: 20 + Math.random() * 6 });
     }
   }
   for (let i = talkFx.length - 1; i >= 0; i--) {
@@ -706,10 +722,11 @@ function drawFace(t) {
     ctx.fillText(f.ch, f.x, f.y);
     ctx.restore();
   }
+}
 
-  // ---- 打盹 Zzz ----
+function drawZzzLayer(t, sleepy, x, y) {
   if (sleepy && Math.random() < 0.035) {
-    zzzList.push({ x: cx + gap * 0.85, y: cy - 35, vy: -0.55, vx: 0.22, life: 1, sz: 14 + Math.random() * 8 });
+    zzzList.push({ x: x, y: y, vy: -0.55, vx: 0.22, life: 1, sz: 14 + Math.random() * 8 });
   }
   for (let i = zzzList.length - 1; i >= 0; i--) {
     const z = zzzList[i];
@@ -719,8 +736,15 @@ function drawFace(t) {
     ctx.fillStyle = '#5ac8fa'; ctx.font = '600 ' + Math.floor(z.sz) + 'px monospace';
     ctx.fillText('Z', z.x, z.y); ctx.restore();
   }
+}
 
-  // ---- 字幕区（对话时） / 底部提示（待机时） ----
+function drawDialogueLayer(t, st, spec) {
+  const talking = st === 'listening' || st === 'thinking' || st === 'speaking';
+  const err = st === 'error' || (!XJ.connected && st !== 'connecting');
+  const connecting = st === 'connecting';
+  const sleepy = XJ.sleepy && !err && !talking;
+  const cx = W * 0.5;
+
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowBlur = 0;
@@ -769,7 +793,209 @@ function drawFace(t) {
       ctx.fillText('轻点屏幕或直接开口说话 · 长按进设置', cx, H - 30);
     }
   }
+}
 
+// =========================================================================
+// 图片角色：赛罗 / 小火龙
+// 精灵图在 characters/<id>/<pose>.webp（纯黑底、768px、同一裁切窗口保证各姿势对齐），
+// 用 globalCompositeOperation='lighter' 叠加，纯黑部分自然透明。
+// =========================================================================
+const SPRITE_CHARS = {
+  zero: {
+    poses: ['idle', 'listen', 'think', 'speak', 'happy', 'angry', 'sad', 'surprised', 'special'],
+    face: { x: 0.501, y: 0.187, spread: 0.030, r: 0.024 }    // 双眼中心（精灵图内 0..1 比例），断网时画 XX 眼
+  },
+  charmander: {
+    poses: ['idle', 'listen', 'think', 'speak', 'speak2', 'happy', 'angry', 'sad', 'surprised', 'special'],
+    face: { x: 0.590, y: 0.331, spread: 0.092, r: 0.036 }
+  }
+};
+const spriteCache = {};
+let charMouthOpen = false, charMouthAt = -1e9;
+let charActUntil = -1e9, charActNextAt = 14000;
+
+function setCharacter(id) {
+  const next = SPRITE_CHARS[id] ? id : 'xiaoju';
+  if (XJ.character === next) return;
+  XJ.character = next;
+  loadSprites(next);
+}
+
+function loadSprites(id) {
+  const set = SPRITE_CHARS[id];
+  if (!set || spriteCache[id]) return;
+  const map = {};
+  for (const p of set.poses) {
+    const img = new Image();
+    img.src = 'characters/' + id + '/' + p + '.webp';
+    map[p] = img;
+  }
+  spriteCache[id] = map;
+}
+
+/** 按当前状态 / 情绪选出要画的姿势 */
+function charPose(t, st, spec, happy, sleepy, err) {
+  if (err) return 'sad';
+  if (st === 'listening') return 'listen';
+  if (st === 'thinking') return 'think';
+  if (st === 'speaking') {
+    const eye = spec.eye;
+    if (eye === 'happy' || eye === 'wink' || eye === 'heart' || eye === 'cool' || eye === 'confident' || eye === 'relaxed' || eye === 'silly') return 'happy';
+    if (eye === 'sad') return 'sad';
+    if (eye === 'angry') return 'angry';
+    if (eye === 'surprised' || eye === 'shocked') return 'surprised';
+    if (eye === 'shy') return 'listen';
+    if (eye === 'thinking' || eye === 'confused') return 'think';
+    const sprites = spriteCache[XJ.character] || {};
+    if (sprites.speak2) return charMouthOpen ? 'speak' : 'speak2';   // 小火龙：张嘴 / 闭嘴两帧来回切
+    return 'speak';
+  }
+  if (st === 'connecting') return 'idle';
+  if (happy) return 'happy';
+  if (sleepy) return 'idle';
+  // 待机久了偶尔露一手招牌动作（赛罗：集束射线蓄力 / 小火龙：喷火）
+  if (t > charActNextAt) {
+    charActUntil = t + 2400;
+    charActNextAt = t + 15000 + Math.random() * 13000;
+  }
+  if (t < charActUntil) return 'special';
+  return 'idle';
+}
+
+/** 断网时在脸上叠一对红色 XX 眼 */
+function drawCharEyesOverlay(cx, topY, fh, set) {
+  const fx = cx + (set.face.x - 0.5) * fh;
+  const fy = topY + set.face.y * fh;
+  const r = set.face.r * fh;
+  ctx.save();
+  ctx.strokeStyle = '#ff3b30';
+  ctx.lineWidth = Math.max(4, r * 0.45);
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#ff3b30';
+  ctx.shadowBlur = 16;
+  [-1, 1].forEach(side => {
+    const ex = fx + side * set.face.spread * fh;
+    ctx.beginPath();
+    ctx.moveTo(ex - r, fy - r); ctx.lineTo(ex + r, fy + r);
+    ctx.moveTo(ex + r, fy - r); ctx.lineTo(ex - r, fy + r);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawCharacter(t) {
+  const id = XJ.character;
+  const set = SPRITE_CHARS[id];
+  const sprites = spriteCache[id];
+  if (!set || !sprites) return;
+
+  const st = XJ.state;
+  const talking = st === 'listening' || st === 'thinking' || st === 'speaking';
+  const err = st === 'error' || (!XJ.connected && st !== 'connecting');
+  const spec = (st === 'speaking') ? emoSpec(XJ.emotion) : EMO.neutral;
+  const happy = !err && (t < happyUntil || t < eyeWelcomeUntil);
+  const sleepy = XJ.sleepy && !err && !talking;
+  const vol = clamp01(XJ.vol);
+  const mic = clamp01(XJ.mic);
+
+  // 说话口型：有音量就张嘴，静音 120ms 后合上
+  if (st === 'speaking') {
+    if (vol > 0.06) { charMouthOpen = true; charMouthAt = t; }
+    else if (t - charMouthAt > 120) charMouthOpen = false;
+  } else {
+    charMouthOpen = false;
+  }
+
+  const pose = charPose(t, st, spec, happy, sleepy, err);
+  const img = sprites[pose];
+  if (!img || !img.complete || !img.naturalWidth) return;
+
+  // 布局：正方形精灵图，脚底落在 H*0.72 的基线上
+  const fh = Math.min(H * 0.68, W * 0.42);
+  const cx = W * 0.5;
+  const baseY = H * 0.72;
+  const topY = baseY - fh * 760 / 768;
+  const pulse = talking && talkStartAt >= 0 ? clamp01(1 - (t - talkStartAt) / 380) : 0;
+
+  // ---- 动作：呼吸 / 摇摆 / 说话弹跳 / 欢迎跳跃 / 打盹 / 招牌动作 ----
+  let dx = 0, dy = 0, rot = 0, sy = 1, alpha = 1;
+  if (st === 'listening') {
+    dy = -Math.abs(Math.sin(t * 0.0034)) * 3;
+    dx = Math.sin(t * 0.0022) * 3;
+  } else if (st === 'thinking') {
+    rot = Math.sin(t * 0.0015) * 0.022;
+    dx = Math.sin(t * 0.0019) * 4;
+  } else if (st === 'speaking') {
+    dy = -vol * 7 - Math.abs(Math.sin(t * 0.011)) * 2;
+    sy = 1 + vol * 0.025;
+    dx = Math.sin(t * 0.008) * (2 + vol * 4);
+  } else if (happy) {
+    dy = -Math.abs(Math.sin(t * 0.0075)) * 9;
+  } else if (sleepy) {
+    dy = 3 + Math.sin(t * 0.0013) * 1.5;
+    sy = 1 - 0.012 * (0.5 + 0.5 * Math.sin(t * 0.0013));
+    alpha = 0.72;
+  } else if (pose === 'special') {
+    dy = Math.sin(t * 0.02) * 2;
+    rot = Math.sin(t * 0.008) * 0.015;
+  } else if (pose === 'idle') {
+    sy = 1 + 0.012 * Math.sin(t * 0.0021);
+    dy = Math.sin(t * 0.0011) * 2;
+    dx = Math.sin(t * 0.0008) * 2.5;
+  }
+  // 摄像头看到人：身体往人的方向轻靠
+  if (XJ.presence && !talking && pose !== 'special' && !err) {
+    dx += (XJ.lookX - 0.5) * fh * 0.06;
+    dy += (XJ.lookY - 0.5) * fh * 0.03;
+    rot += (XJ.lookX - 0.5) * 0.03;
+  }
+
+  // ---- 角色背后的柔和光晕（颜色跟随状态） ----
+  const glowRGB = err ? '255,59,48' : st === 'listening' ? '41,227,255' : st === 'thinking' ? '251,191,36'
+    : st === 'speaking' ? '255,150,70' : pose === 'special' ? '255,190,80' : happy ? '255,190,120' : '41,227,255';
+  const glowA = err ? 0.12 : st === 'listening' ? 0.12 + mic * 0.12 : st === 'thinking' ? 0.12
+    : st === 'speaking' ? 0.09 + vol * 0.15 : pose === 'special' ? 0.22 : happy ? 0.13 : 0.06 + pulse * 0.1;
+  const gcy = topY + fh * 0.46, gr = fh * 0.66;
+  const gg = ctx.createRadialGradient(cx, gcy, fh * 0.04, cx, gcy, gr);
+  gg.addColorStop(0, 'rgba(' + glowRGB + ',' + glowA.toFixed(2) + ')');
+  gg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gg;
+  ctx.fillRect(cx - gr, gcy - gr, gr * 2, gr * 2);
+
+  // ---- 精灵图（黑底用 lighter 叠加，纯黑即透明） ----
+  const k = (1 + pulse * 0.12) * fh / 768;
+  ctx.save();
+  ctx.translate(cx + dx, baseY + dy);
+  ctx.rotate(rot);
+  ctx.scale(k, k * sy);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, -384, -760, 768, 768);
+  ctx.restore();
+
+  // ---- 断网：脸上叠 XX 红眼 ----
+  if (err) drawCharEyesOverlay(cx, topY, fh, set);
+
+  // ---- 特效与文字层（与猫脸共用） ----
+  const fxOn = st === 'speaking' || pose === 'special' || happy;
+  const fx = st === 'speaking' ? spec.fx : (pose === 'special' || happy ? 'sparkle' : 'none');
+  drawEmotionFx(t, fxOn, fx, cx, topY + fh * 0.36, fh * 0.2, fh * 0.28);
+  drawZzzLayer(t, sleepy, cx + fh * 0.22, topY + fh * 0.22);
+  drawDialogueLayer(t, st, spec);
+}
+
+/** 一镜到底转场里的角色（替代 drawContinuousCat 的图片角色版）：缩小 → 跑到右边拉出面板 */
+function drawCharActor(cx, cy, scale, alpha, t, running) {
+  const sprites = spriteCache[XJ.character];
+  const idle = sprites && sprites.idle;
+  if (!idle || !idle.complete || !idle.naturalWidth) return;
+  const h = Math.min(H * 0.86, W * 0.46) * scale * 1.25;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (running) ctx.rotate(Math.sin(t * 0.03) * 0.08);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(idle, -h / 2, -h / 2, h, h);
   ctx.restore();
 }
 
@@ -1223,10 +1449,11 @@ function loop(t) {
 
   const st = XJ.state;
   const talking = st === 'listening' || st === 'thinking' || st === 'speaking';
+  const spriteChar = !!SPRITE_CHARS[XJ.character];
 
   if (talking) {
     if (scene !== 'eyes') scene = 'eyes';
-    drawFace(t);
+    if (spriteChar) drawCharacter(t); else drawFace(t);
     requestAnimationFrame(loop);
     return;
   }
@@ -1241,6 +1468,7 @@ function loop(t) {
 
     const scale = 1.0 - shrinkT * 0.76;
     const hop = (p > 0.50 && p < 0.72) ? Math.abs(Math.sin(runT * Math.PI * 5)) * 18 : 0;
+    const drawActor = spriteChar ? drawCharActor : drawContinuousCat;
 
     let catX = W * 0.5;
     let catY = H * 0.5 + shrinkT * (H * 0.12) - hop;
@@ -1262,11 +1490,11 @@ function loop(t) {
       drawPixelCatCamp(t, 1);
       ctx.restore();
 
-      drawContinuousCat(catX, catY, scale, 1, t, true, edgeX);
+      drawActor(catX, catY, scale, 1, t, true, edgeX);
     }
 
     if (p < 0.72) {
-      drawContinuousCat(catX, catY, scale, bodyAlpha, t, p >= 0.50, null);
+      drawActor(catX, catY, scale, bodyAlpha, t, p >= 0.50, null);
     }
 
     if (raw >= 1) {
@@ -1289,7 +1517,7 @@ function loop(t) {
       lastPageFlip = t;
     }
   } else {
-    drawFace(t);
+    if (spriteChar) drawCharacter(t); else drawFace(t);
   }
 
   requestAnimationFrame(loop);

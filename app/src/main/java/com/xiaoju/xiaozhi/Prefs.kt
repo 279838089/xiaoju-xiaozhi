@@ -51,6 +51,11 @@ class Prefs(context: Context) {
         sp.edit().putString("device_id", randomDeviceId()).putString("client_id", UUID.randomUUID().toString()).apply()
     }
 
+    /** 角色形象：xiaoju = 默认 OLED 猫脸；zero = 赛罗；charmander = 小火龙 */
+    var character: String
+        get() = sp.getString("character", Personas.DEFAULT_ID) ?: Personas.DEFAULT_ID
+        set(v) { sp.edit().putString("character", v).apply() }
+
     /** 一轮回答结束后，是否继续聆听（会话内连续对话） */
     var autoContinue: Boolean
         get() = sp.getBoolean("auto_continue", true)

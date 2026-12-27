@@ -1,6 +1,9 @@
 package com.xiaoju.xiaozhi
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.os.Process
 import android.widget.Button
@@ -9,6 +12,7 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import java.util.concurrent.Executors
 
 class SettingsActivity : Activity() {
@@ -21,6 +25,12 @@ class SettingsActivity : Activity() {
         prefs = Prefs(this)
         setContentView(R.layout.activity_settings)
 
+        val rgCharacter = findViewById<RadioGroup>(R.id.rgCharacter)
+        val rbCharXiaoju = findViewById<RadioButton>(R.id.rbCharXiaoju)
+        val rbCharZero = findViewById<RadioButton>(R.id.rbCharZero)
+        val rbCharCharmander = findViewById<RadioButton>(R.id.rbCharCharmander)
+        val tvCharPrompt = findViewById<TextView>(R.id.tvCharPrompt)
+        val btnCopyPrompt = findViewById<Button>(R.id.btnCopyPrompt)
         val rgMode = findViewById<RadioGroup>(R.id.rgMode)
         val rbOfficial = findViewById<RadioButton>(R.id.rbOfficial)
         val rbCustom = findViewById<RadioButton>(R.id.rbCustom)
@@ -44,6 +54,30 @@ class SettingsActivity : Activity() {
         val tvTestResult = findViewById<TextView>(R.id.tvTestResult)
         val btnSave = findViewById<Button>(R.id.btnSave)
         val btnExit = findViewById<Button>(R.id.btnExit)
+
+        // ---- 角色形象 + 角色提示词 ----
+        fun selectedCharacter(): String = when {
+            rbCharZero.isChecked -> "zero"
+            rbCharCharmander.isChecked -> "charmander"
+            else -> "xiaoju"
+        }
+        var promptText = ""
+        fun syncPrompt() {
+            promptText = Personas.get(selectedCharacter()).prompt
+            tvCharPrompt.text = promptText
+        }
+        when (prefs.character) {
+            "zero" -> rbCharZero.isChecked = true
+            "charmander" -> rbCharCharmander.isChecked = true
+            else -> rbCharXiaoju.isChecked = true
+        }
+        syncPrompt()
+        rgCharacter.setOnCheckedChangeListener { _, _ -> syncPrompt() }
+        btnCopyPrompt.setOnClickListener {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("角色提示词", promptText))
+            Toast.makeText(this, "已复制，去 xiaozhi.me → 角色设定 粘贴", Toast.LENGTH_SHORT).show()
+        }
 
         // ---- 载入当前配置 ----
         if (prefs.mode == "custom") rbCustom.isChecked = true else rbOfficial.isChecked = true
@@ -73,6 +107,7 @@ class SettingsActivity : Activity() {
 
         // ---- 保存 ----
         btnSave.setOnClickListener {
+            prefs.character = selectedCharacter()
             prefs.mode = if (rbCustom.isChecked) "custom" else "official"
             prefs.customUrl = etCustomUrl.text.toString()
             prefs.customToken = etCustomToken.text.toString()

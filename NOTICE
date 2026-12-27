@@ -35,3 +35,16 @@ Derived works and third-party components
 4. Online services
    - Open-Meteo (https://open-meteo.com/)            — weather data, no API key
    - OpenStreetMap Nominatim (https://nominatim.org/) — reverse geocoding
+
+5. Character skins (unofficial fan art — NOT covered by the AGPL-3.0 license)
+   app/src/main/assets/web/characters/zero/         Ultraman Zero (赛罗奥特曼)
+       © Tsuburaya Productions (圆谷制作)
+   app/src/main/assets/web/characters/charmander/   Charmander (小火龙)
+       © The Pokémon Company / Nintendo / Game Freak
+
+   These sprites are non-commercial fan art made for personal use with this
+   project. All rights remain with their respective owners; they are bundled
+   for personal, non-commercial use only and are not licensed under AGPL-3.0.
+   If you plan to redistribute or use the project commercially, delete the
+   characters/ directory and remove the corresponding options in the settings
+   screen. All character names and likenesses are trademarks of their owners.
